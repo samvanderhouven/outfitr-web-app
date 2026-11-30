@@ -9,7 +9,7 @@ Op **elk scherm** staat een vaste balk onderaan met een knop om de app te downlo
 
 - **Android** → Google Play (`com.outfitr`, referrer `utm_source=OutfitR webapp`)
 - **iPhone/iPad** en **desktop** → App Store met campagne **`OutfitR webapp`**:
-  `https://apps.apple.com/app/apple-store/id6760657115?pt=128623749&ct=OutfitR%20webapp&mt=8`
+  `https://apps.apple.com/nl/app/outfitr/id6760657115?pt=128623749&ct=OutfitR%20webapp&mt=8`
 
 De links staan centraal in `lib/config.ts`. Houd de campagne `OutfitR webapp` aan: TikTok gebruikt `tiktok` en de marketingsite (`outfitr.nl/download`, Netlify) gebruikt `website`.
 
