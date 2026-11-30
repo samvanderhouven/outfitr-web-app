@@ -13,7 +13,7 @@ export const APP_DOWNLOAD_URL = "/download";
  * (outfitr.nl/download, Netlify) uses ct=website.
  */
 export const IOS_APP_STORE_URL =
-  "https://apps.apple.com/app/apple-store/id6760657115?pt=128623749&ct=OutfitR%20webapp&mt=8";
+  "https://apps.apple.com/nl/app/outfitr/id6760657115?pt=128623749&ct=OutfitR%20webapp&mt=8";
 
 /** Android package name, same as in public/.well-known/assetlinks.json. */
 export const ANDROID_PACKAGE_NAME = "com.outfitr";
