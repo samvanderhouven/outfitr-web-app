@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { OutfitrPost, UserPostsResponse } from "@/lib/types";
-import { getPrimaryMedia } from "@/lib/post-utils";
+import { getPrimaryMedia, videoPreviewSrc } from "@/lib/post-utils";
 import { GridIcon, LockIcon, PlayIcon, VideoIcon } from "./icons";
 
 type Tab = "posts" | "videos";
@@ -25,7 +25,7 @@ function GridTile({ post, from }: { post: OutfitrPost; from: string }) {
       {media?.mediaUrl ? (
         video ? (
           <video
-            src={media.mediaUrl}
+            src={videoPreviewSrc(media.mediaUrl)}
             className="absolute inset-0 h-full w-full object-cover"
             muted
             playsInline

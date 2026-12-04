@@ -20,3 +20,10 @@ export function formatCount(count?: number): string {
   if (n < 1_000_000) return `${(n / 1000).toFixed(n % 1000 >= 100 ? 1 : 0)}k`;
   return `${(n / 1_000_000).toFixed(1)}M`;
 }
+
+// iOS Safari shows nothing for a paused <video> with preload="metadata":
+// it does not draw the first frame until playback starts. Asking for a
+// start time just after 0 (a media fragment) makes it load and show that frame.
+export function videoPreviewSrc(url: string): string {
+  return url.includes("#") ? url : `${url}#t=0.001`;
+}

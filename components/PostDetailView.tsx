@@ -15,8 +15,10 @@ import {
   HeartIcon,
   PlayIcon,
   ShareIcon,
+  TagIcon,
 } from "./icons";
 import TagOverlay from "./TagOverlay";
+import VideoTagList from "./VideoTagList";
 import { APP_DOWNLOAD_URL } from "@/lib/config";
 
 export default function PostDetailView({
@@ -53,6 +55,10 @@ export default function PostDetailView({
   const initials = getInitial(user?.fullName || user?.username);
   const currentMedia = media[activeIndex];
   const isVideo = currentMedia?.mediaType === "video";
+  const videoTags = isVideo ? currentMedia?.tags ?? [] : [];
+  // Video tags start hidden, like in the app; the tag button shows them.
+  const [showVideoTags, setShowVideoTags] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const formattedDate = post.createdAt
     ? new Date(post.createdAt).toLocaleDateString("en-GB", {
@@ -102,11 +108,17 @@ export default function PostDetailView({
     } else {
       lastTapRef.current = now;
       doubleTapTimerRef.current = setTimeout(() => {
-        setShowTags((v) => !v);
+        const video = videoRef.current;
+        if (isVideo && video) {
+          if (video.paused) video.play().catch(() => {});
+          else video.pause();
+        } else {
+          setShowTags((v) => !v);
+        }
         doubleTapTimerRef.current = null;
       }, DOUBLE_TAP_DELAY);
     }
-  }, [liked, triggerLikeAnimation]);
+  }, [isVideo, liked, triggerLikeAnimation]);
 
   const handleSave = () => {
     setSaved((v) => !v);
@@ -155,10 +167,11 @@ export default function PostDetailView({
         {currentMedia?.mediaUrl ? (
           isVideo ? (
             <video
+              ref={videoRef}
               key={currentMedia.mediaUrl}
               src={currentMedia.mediaUrl}
               className="absolute inset-0 h-full w-full object-cover"
-              controls playsInline autoPlay muted loop
+              playsInline autoPlay muted loop
             />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
@@ -207,9 +220,33 @@ export default function PostDetailView({
           </span>
         )}
 
-        {/* Tags with smooth pop animation */}
-        {showTags && (
+        {/* Photo tags: pins on the picture. Video tags: a product row that
+            slides up from the bottom, as in the app. */}
+        {showTags && !isVideo && (
           <TagOverlay tags={currentMedia?.tags} postId={post._id} mediaIndex={activeIndex} />
+        )}
+        {videoTags.length > 0 && (
+          <>
+            <VideoTagList
+              tags={videoTags}
+              postId={post._id}
+              mediaIndex={activeIndex}
+              visible={showVideoTags}
+            />
+            <button
+              type="button"
+              aria-label={showVideoTags ? "Hide tags" : "Show tags"}
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowVideoTags((v) => !v);
+              }}
+              className="absolute right-4 z-30 flex h-10 w-10 items-center justify-center gap-0.5 rounded-full border border-white/40 bg-white/10 text-white backdrop-blur-md transition-all duration-300"
+              style={{ bottom: showVideoTags ? "10.5rem" : "1rem" }}
+            >
+              <TagIcon className="h-4 w-4" />
+              <span className="text-[11px] font-semibold">{videoTags.length}</span>
+            </button>
+          </>
         )}
 
         {/* Heart burst on double-tap */}
