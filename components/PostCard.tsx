@@ -2,7 +2,11 @@
 
 import Link from "next/link";
 import type { OutfitrPost } from "@/lib/types";
-import { getPostUser, getPrimaryMedia } from "@/lib/post-utils";
+import {
+  getPostUser,
+  getPrimaryMedia,
+  videoPreviewSrc,
+} from "@/lib/post-utils";
 import { profilePath } from "@/lib/profile-utils";
 
 // Give each tile a stable, reserved height so images stop shifting the layout
@@ -38,7 +42,7 @@ export default function PostCard({ post }: { post: OutfitrPost }) {
       {mediaUrl ? (
         isVideo ? (
           <video
-            src={mediaUrl}
+            src={videoPreviewSrc(mediaUrl)}
             className="absolute inset-0 h-full w-full object-cover"
             muted
             playsInline
