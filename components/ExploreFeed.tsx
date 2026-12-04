@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import PostCard from "./PostCard";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import PostCard, { ratioFor } from "./PostCard";
 import type { ExploreResponse, OutfitrPost } from "@/lib/types";
 
 export default function ExploreFeed({
@@ -20,6 +20,27 @@ export default function ExploreFeed({
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [isLoading, setIsLoading] = useState(false);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const columnCount = useColumnCount();
+
+  // Split the posts over the columns ourselves instead of using CSS columns:
+  // iOS Safari drew the second CSS column only partly, and CSS columns
+  // reshuffle every tile when more posts load. Each post goes to the column
+  // that is shortest so far (heights known from the tile ratio), so earlier
+  // posts never move when new ones are appended.
+  const columns = useMemo(() => {
+    const cols: OutfitrPost[][] = Array.from({ length: columnCount }, () => []);
+    const heights = new Array(columnCount).fill(0);
+    for (const post of posts) {
+      const [w, h] = ratioFor(post._id).split("/").map(Number);
+      let target = 0;
+      for (let c = 1; c < columnCount; c++) {
+        if (heights[c] < heights[target]) target = c;
+      }
+      cols[target].push(post);
+      heights[target] += h / w;
+    }
+    return cols;
+  }, [posts, columnCount]);
 
   const loadMore = useCallback(async () => {
     if (isLoading || !hasMore) return;
@@ -75,9 +96,11 @@ export default function ExploreFeed({
   return (
     <div>
       <div className="masonry-columns">
-        {posts.map((post) => (
-          <div className="masonry-item" key={post._id}>
-            <PostCard post={post} />
+        {columns.map((column, c) => (
+          <div className="masonry-column" key={c}>
+            {column.map((post) => (
+              <PostCard key={post._id} post={post} />
+            ))}
           </div>
         ))}
       </div>
@@ -97,4 +120,23 @@ export default function ExploreFeed({
       )}
     </div>
   );
+}
+
+// 2 columns on phones, 3 from 640px, 4 from 1024px (same breakpoints as the
+// old CSS). Starts at 2 so the server render matches a phone.
+function useColumnCount(): number {
+  const [count, setCount] = useState(2);
+  useEffect(() => {
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const mid = window.matchMedia("(min-width: 640px)");
+    const update = () => setCount(wide.matches ? 4 : mid.matches ? 3 : 2);
+    update();
+    wide.addEventListener("change", update);
+    mid.addEventListener("change", update);
+    return () => {
+      wide.removeEventListener("change", update);
+      mid.removeEventListener("change", update);
+    };
+  }, []);
+  return count;
 }

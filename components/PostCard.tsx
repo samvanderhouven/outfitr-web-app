@@ -15,7 +15,7 @@ import { profilePath } from "@/lib/profile-utils";
 // (varied heights) while reserving each tile's space up front.
 const RATIOS = ["3 / 4", "4 / 5", "1 / 1", "5 / 6"];
 
-function ratioFor(id: string): string {
+export function ratioFor(id: string): string {
   let hash = 0;
   for (let i = 0; i < id.length; i++) {
     hash = (hash * 31 + id.charCodeAt(i)) >>> 0;

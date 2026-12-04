@@ -49,41 +49,27 @@ html {
 
 /* Masonry-ish columns for the explore grid */
 .masonry-columns {
-  column-count: 2;
-  column-gap: 0.5rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.masonry-column {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 @media (min-width: 640px) {
-  .masonry-columns {
-    column-count: 3;
-    column-gap: 0.75rem;
+  .masonry-columns,
+  .masonry-column {
+    gap: 0.75rem;
   }
 }
 @media (min-width: 1024px) {
-  .masonry-columns {
-    column-count: 4;
-    column-gap: 1rem;
-  }
-}
-.masonry-item {
-  /* inline-block + width keeps Safari from splitting or dropping tiles in
-     the second column. No `contain: paint` here: in iOS Safari it stops
-     tiles in every column but the first from painting. The tile's
-     aspect-ratio already reserves its space. */
-  display: inline-block;
-  width: 100%;
-  break-inside: avoid;
-  -webkit-column-break-inside: avoid;
-  margin-bottom: 0.5rem;
-  vertical-align: top;
-}
-@media (min-width: 640px) {
-  .masonry-item {
-    margin-bottom: 0.75rem;
-  }
-}
-@media (min-width: 1024px) {
-  .masonry-item {
-    margin-bottom: 1rem;
+  .masonry-columns,
+  .masonry-column {
+    gap: 1rem;
   }
 }
 

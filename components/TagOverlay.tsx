@@ -3,6 +3,33 @@
 import { useEffect, useRef } from "react";
 import type { OutfitrMediaTag } from "@/lib/types";
 
+// Records the click (for affiliate stats) and opens the product page.
+// Shared by the photo tags and the video tag list.
+export function openTag(
+  tag: OutfitrMediaTag,
+  postId: string,
+  mediaIndex: number,
+) {
+  const productUrl = tag.productUrl as string | undefined;
+  if (!productUrl) return;
+
+  fetch(`/api/post-click/${postId}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      brandId: tag._id,
+      mediaIndex,
+      metaData: {
+        brandName: tag.brandName,
+        productName: tag.productName,
+        destinationUrl: productUrl,
+      },
+    }),
+  }).catch(() => {});
+
+  window.open(productUrl, "_blank", "noopener,noreferrer");
+}
+
 function Tag({
   tag,
   index,
@@ -38,24 +65,7 @@ function Tag({
 
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const productUrl = tag.productUrl as string | undefined;
-    if (!productUrl) return;
-
-    fetch(`/api/post-click/${postId}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        brandId: tag._id,
-        mediaIndex,
-        metaData: {
-          brandName: tag.brandName,
-          productName: tag.productName,
-          destinationUrl: productUrl,
-        },
-      }),
-    }).catch(() => {});
-
-    window.open(productUrl, "_blank", "noopener,noreferrer");
+    openTag(tag, postId, mediaIndex);
   };
 
   const x = (tag.x_position as number | undefined) ?? 50;
